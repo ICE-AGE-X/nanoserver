@@ -120,11 +120,14 @@ func (d *Desk) totalPlayerCount() int {
 
 // 麻将数量
 func (d *Desk) totalTileCount() int {
+	base := 72
 	if d.opts.Mode == 4 {
-		return 136 // 108 数牌 + 28 字牌
-	} else {
-		return 100 // 72 数牌 + 28 字牌
+		base = 108
 	}
+	if d.opts.NeedHonor() {
+		base += 28 // 7 种字牌 × 4
+	}
+	return base
 }
 
 func (d *Desk) save() error {
@@ -304,6 +307,16 @@ func (d *Desk) desc(detail bool) string {
 	}
 	desc = append(desc, zimo)
 	desc = append(desc, fmt.Sprintf("%d番封顶", d.opts.MaxFan))
+	if opts.NeedDingQue() {
+		desc = append(desc, "定缺")
+	} else {
+		desc = append(desc, "不定缺")
+	}
+	if opts.NeedHonor() {
+		desc = append(desc, "带字牌")
+	} else {
+		desc = append(desc, "无字牌")
+	}
 
 	if detail {
 		if opts.Pinghu && opts.Mode == ModeTrios {
@@ -437,8 +450,8 @@ func (d *Desk) qiPaiFinished(uid int64) error {
 
 	d.setStatus(constant.DeskStatusQiPai)
 
-	// 三人不需要定缺
-	if d.opts.Mode == ModeTrios {
+	// 三人或关闭定缺时直接开打
+	if d.opts.Mode == ModeTrios || !d.opts.NeedDingQue() {
 		go d.play()
 	} else {
 		for _, p := range d.players {
@@ -1750,9 +1763,12 @@ func (d *Desk) collectDissolveStatus() []protocol.DissolveStatusItem {
 func (d *Desk) onPlayerReJoin(s *session.Session) error {
 	// 同步房间基本信息
 	basic := &protocol.DeskBasicInfo{
-		DeskID: d.roomNo.String(),
-		Title:  d.title(),
-		Desc:   d.desc(true),
+		DeskID:  d.roomNo.String(),
+		Title:   d.title(),
+		Desc:    d.desc(true),
+		Mode:    d.opts.Mode,
+		DingQue: d.opts.NeedDingQue(),
+		Honor:   d.opts.NeedHonor(),
 	}
 	if err := s.Push("onDeskBasicInfo", basic); err != nil {
 		log.Error(err.Error())

@@ -190,6 +190,8 @@ func (manager *DeskManager) UnCompleteDesk(s *session.Session, _ []byte) error {
 			Status:    d.status(),
 			Round:     d.round,
 			Mode:      d.opts.Mode,
+			DingQue:   d.opts.NeedDingQue(),
+			Honor:     d.opts.NeedHonor(),
 		},
 	})
 }
@@ -550,6 +552,8 @@ func (manager *DeskManager) CreateDesk(s *session.Session, data *protocol.Create
 			Status:    d.status(),
 			Round:     d.round,
 			Mode:      d.opts.Mode,
+			DingQue:   d.opts.NeedDingQue(),
+			Honor:     d.opts.NeedHonor(),
 		},
 	}
 	d.logger.Infof("当前已有牌桌数: %d", len(manager.desks))
@@ -597,6 +601,8 @@ func (manager *DeskManager) Join(s *session.Session, data *protocol.JoinDeskRequ
 			Status:    d.status(),
 			Round:     d.round,
 			Mode:      d.opts.Mode,
+			DingQue:   d.opts.NeedDingQue(),
+			Honor:     d.opts.NeedHonor(),
 		},
 	})
 }

@@ -870,8 +870,8 @@ func (p *Player) syncDeskData() error {
 			Score:      player.score,
 		}
 
-		// 如果自己断线重连，并且在定缺中，则发回提示，使用负数表示定缺建议选项
-		if p.Uid() == uid && p.ctx.Que < 1 {
+		// 如果自己断线重连，并且开了定缺、仍在定缺中，则发回提示，使用负数表示定缺建议选项
+		if p.Uid() == uid && desk.opts.NeedDingQue() && p.ctx.Que < 1 {
 			playerData.Que = -player.selectDefaultQue()
 		}
 

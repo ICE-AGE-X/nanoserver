@@ -42,10 +42,12 @@ type DingQue struct {
 }
 
 type DeskBasicInfo struct {
-	DeskID string `json:"deskId"`
-	Title  string `json:"title"`
-	Desc   string `json:"desc"`
-	Mode   int    `json:"mode"`
+	DeskID  string `json:"deskId"`
+	Title   string `json:"title"`
+	Desc    string `json:"desc"`
+	Mode    int    `json:"mode"`
+	DingQue bool   `json:"dingQue"`
+	Honor   bool   `json:"honor"`
 }
 
 type ScoreInfo struct {
@@ -185,7 +187,15 @@ type DeskOptions struct {
 	Pengpeng bool `json:"pengpeng"` // 碰碰胡两番
 	Pinghu   bool `json:"pinghu"`   // 点炮可平胡
 	Yaojiu   bool `json:"yaojiu"`   // 全幺九
+
+	// 开局可选(缺省为 true，兼容旧请求)
+	DingQue *bool `json:"dingQue"` // 是否定缺
+	Honor   *bool `json:"honor"`   // 是否有字牌(东南西北中发白)
 }
+
+// 开局开关取值，nil 时按默认处理
+func (o DeskOptions) NeedDingQue() bool { return o.DingQue == nil || *o.DingQue }
+func (o DeskOptions) NeedHonor() bool   { return o.Honor == nil || *o.Honor }
 
 type CreateDeskRequest struct {
 	Version  string       `json:"version"` //客户端版本

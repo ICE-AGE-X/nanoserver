@@ -61,6 +61,8 @@ type TableInfo struct {
 	Status    constant.DeskStatus `json:"status"`
 	Round     uint32              `json:"round"`
 	Mode      int                 `json:"mode"`
+	DingQue   bool                `json:"dingQue"`
+	Honor     bool                `json:"honor"`
 }
 
 type JoinDeskResponse struct {
