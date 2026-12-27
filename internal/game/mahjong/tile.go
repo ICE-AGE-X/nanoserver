@@ -7,7 +7,7 @@ import (
 var tileNames = []string{"条", "筒", "万"}
 
 // 字牌名次：Index 31~37 对应 东南西北中发白
-var honorNames = []string{"", "东", "南", "西", "北", "中", "发", "白"}
+var honorNames = []string{"", "东", "南", "西", "北", "中", "發", "白"}
 
 // 数牌(id 0~107)与字牌(id 108~135)的分界
 const honorIDStart = 108
