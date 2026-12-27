@@ -810,13 +810,15 @@ func (p *Player) hint(ops []protocol.Op, args ...protocol.Tings) {
 func (p *Player) selectDefaultQue() int {
 	stats := map[int]int{}
 	for _, t := range p.onHand {
-		stats[t.Suit]++
+		if t.Suit < 3 { // 字牌不参与定缺
+			stats[t.Suit]++
+		}
 	}
 	p.logger.Debugf("玩家选择定缺，统计数据=%+v", stats)
 	q, c := 0, stats[0]
 	for suit, count := range stats {
 		if count < c {
-			q = suit
+			q, c = suit, count
 		}
 	}
 	return q + 1

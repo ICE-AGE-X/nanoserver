@@ -10,7 +10,7 @@ func NewStats(indexes ...Indexes) *Stats {
 	return ts
 }
 
-//是否是清一色
+//是否是清一色(字牌算独立一门，全字牌为字一色)
 func isQingYiSe(ms *Stats) bool {
 	var flag byte
 
@@ -19,17 +19,19 @@ func isQingYiSe(ms *Stats) bool {
 			continue
 		}
 
-		if i > 20 {
-			flag |= 1 << 2
+		if i > 30 {
+			flag |= 1 << 3 // 字
+		} else if i > 20 {
+			flag |= 1 << 2 // 万
 		} else if i > 10 {
-			flag |= 1 << 1
+			flag |= 1 << 1 // 筒
 		} else {
-			flag |= 1
+			flag |= 1 // 条
 		}
 
 	}
 
-	return flag == 4 || flag == 2 || flag == 1
+	return flag == 1 || flag == 2 || flag == 4 || flag == 8
 }
 
 //7对, 返回是否是七对, 以及包含杠的个数
@@ -77,11 +79,14 @@ func isDaDui(ms *Stats) bool {
 	return counter == 4
 }
 
-// 检查大对子和七对是不是只包含258
+// 检查大对子和七对是不是只包含258(字牌不参与)
 func is258(ms *Stats) bool {
 	for index, v := range ms {
 		if v == 0 {
 			continue
+		}
+		if index > 30 {
+			return false
 		}
 
 		switch mod := index % 10; mod {
@@ -94,11 +99,14 @@ func is258(ms *Stats) bool {
 	return true
 }
 
-// 胡牌时, 所有牌没有1和9
+// 胡牌时, 所有牌没有1和9(字牌不参与)
 func isZhongzhang(ms *Stats) bool {
 	for index, v := range ms {
 		if v == 0 {
 			continue
+		}
+		if index > 30 {
+			return false
 		}
 
 		if mod := index % 10; mod == 1 || mod == 9 {
@@ -115,6 +123,10 @@ func isJiaxin(ctx *Context, onHand Indexes) bool {
 		index = IndexFromID(ctx.NewOtherDiscardID)
 	}
 
+	// 字牌不参与夹心五
+	if index > 30 {
+		return false
+	}
 	// 5,15,25
 	if index%10 != 5 {
 		return false
@@ -177,12 +189,15 @@ func min(n byte, ns ...byte) byte {
 }
 
 // 判断是不是幺九
-// 1. 排除1和9的刻字，如果有不是1和9的刻子就不可能是幺九
+// 1. 排除1和9的刻字，如果有不是1和9的刻子就不可能是幺九(字牌不算幺九)
 func isYJ(onHand, pongkong Indexes) bool {
 	pg := NewStats(pongkong)
 	for index, count := range pg {
 		if count < 3 {
 			continue
+		}
+		if index > 30 {
+			return false
 		}
 		if m := index % 10; m != 1 && m != 9 {
 			return false
@@ -227,6 +242,10 @@ func isYJ(onHand, pongkong Indexes) bool {
 			continue
 		}
 
+		// 字牌不算幺九
+		if index > 30 {
+			return false
+		}
 		m := index % 10
 		// 有不是1/9的刻子，不可能是幺九
 		if m != 1 && m != 9 {
@@ -243,6 +262,9 @@ func isYJ(onHand, pongkong Indexes) bool {
 		}
 		if count != 2 {
 			continue
+		}
+		if index > 30 {
+			return false
 		}
 		m := index % 10
 		if m != 1 && m != 9 {

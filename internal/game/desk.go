@@ -121,9 +121,9 @@ func (d *Desk) totalPlayerCount() int {
 // 麻将数量
 func (d *Desk) totalTileCount() int {
 	if d.opts.Mode == 4 {
-		return 108
+		return 136 // 108 数牌 + 28 字牌
 	} else {
-		return 72
+		return 100 // 72 数牌 + 28 字牌
 	}
 }
 
