@@ -1616,6 +1616,11 @@ func (d *Desk) scoreChangeForHu(winner *Player, losers []Loser, tileID int, huTy
 		HuPaiType:   huType,
 		ScoreChange: []protocol.ScoreInfo{},
 	}
+	// 胡牌者手牌明牌展示（含胡的那张单独标出）
+	if ht := d.roundOverTilesForPlayer(winner); ht != nil {
+		hsc.Tiles = ht.Tiles
+		hsc.HuPai = ht.HuPai
+	}
 
 	isJiaDi := false
 	if huType == protocol.HuTypeZiMo && d.opts.Zimo == "di" {

@@ -123,6 +123,8 @@ type HuInfo struct {
 	HuPaiType     HuPaiType   `json:"huPaiType"`
 	ScoreChange   []ScoreInfo `json:"scoreChange"`
 	TotalWinScore int         `json:"totalWinScore"` //赢的所有输家的总分数
+	Tiles         []int       `json:"shouPai"`       // 胡牌者手牌(不含胡的那张)
+	HuPai         int         `json:"huPai"`         // 胡的那张牌 id
 }
 
 type HandTilesInfo struct {
