@@ -290,7 +290,7 @@ func (d *Desk) remainTileCount() int {
 
 // 是否是最后一张麻将(先摸后check)
 func (d *Desk) noMoreTile() bool {
-	return d.remainTileCount() == 0
+	return d.remainTileCount() <= 0
 }
 
 func (d *Desk) title() string {
@@ -366,10 +366,12 @@ func (d *Desk) start() {
 	d.curTurn = d.bankerTurn
 	// 桌面基本信息
 	basic := &protocol.DeskBasicInfo{
-		DeskID: d.roomNo.String(),
-		Title:  d.title(),
-		Desc:   d.desc(true),
-		Mode:   d.opts.Mode,
+		DeskID:  d.roomNo.String(),
+		Title:   d.title(),
+		Desc:    d.desc(true),
+		Mode:    d.opts.Mode,
+		DingQue: d.opts.NeedDingQue(),
+		Honor:   d.opts.NeedHonor(),
 	}
 
 	d.group.Broadcast("onDeskBasicInfo", basic)
@@ -513,6 +515,11 @@ func (d *Desk) isRoundOver() bool {
 		return true
 	}
 
+	// 关闭血流成河时，只要有人胡牌就直接进行当前局结算
+	if !d.opts.NeedXueLiu() {
+		return !d.nobodyWin()
+	}
+
 	//只剩下一个人没有和牌结算
 	return len(d.wonPlayers) == d.totalPlayerCount()-1
 }
@@ -534,6 +541,7 @@ func (d *Desk) play() {
 	d.logger.Debug("开始游戏")
 
 	curPlayer := d.players[d.curTurn] //当前出牌玩家,初始为庄家
+	pengOnEmpty := false             // 牌墙空后最多允许一次碰牌出牌，避免无限碰打
 
 MAIN_LOOP:
 	for !d.isRoundOver() {
@@ -556,6 +564,10 @@ MAIN_LOOP:
 		curPlayer = d.currentPlayer()
 		// 1. 如果不是首轮, 上一张牌, 首轮时, 庄家已有14张牌
 		if !d.isNewRound {
+			// 牌墙已空时禁止继续摸牌（goto 会跳过 for 的 isRoundOver 判断）
+			if d.noMoreTile() {
+				break MAIN_LOOP
+			}
 			curPlayer.moPai()
 		}
 
@@ -670,6 +682,12 @@ MAIN_LOOP:
 
 		// 碰牌
 		if typ == protocol.OptypePeng {
+			if d.noMoreTile() {
+				if pengOnEmpty {
+					break MAIN_LOOP
+				}
+				pengOnEmpty = true
+			}
 			goto PENG
 		}
 	}

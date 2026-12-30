@@ -193,11 +193,13 @@ type DeskOptions struct {
 	// 开局可选(缺省为 true，兼容旧请求)
 	DingQue *bool `json:"dingQue"` // 是否定缺
 	Honor   *bool `json:"honor"`   // 是否有字牌(东南西北中发白)
+	XueLiu  *bool `json:"xueLiu"`  // 是否血流成河(胡牌后继续；关闭则有人胡牌即结算本局)
 }
 
 // 开局开关取值，nil 时按默认处理
 func (o DeskOptions) NeedDingQue() bool { return o.DingQue == nil || *o.DingQue }
 func (o DeskOptions) NeedHonor() bool   { return o.Honor == nil || *o.Honor }
+func (o DeskOptions) NeedXueLiu() bool  { return o.XueLiu == nil || *o.XueLiu }
 
 type CreateDeskRequest struct {
 	Version  string       `json:"version"` //客户端版本
